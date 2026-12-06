@@ -1,15 +1,26 @@
 .badge {
-  display: inline-block;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius);
-  font-size: 0.85em;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.125rem var(--space-2);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .danger {
   color: var(--color-danger);
   background: var(--color-danger-soft);
+  box-shadow: inset 0 0 0 1px var(--color-danger-border);
 }
 .success {
   color: var(--color-success);
   background: var(--color-success-soft);
+  box-shadow: inset 0 0 0 1px var(--color-success-border);
+}
+.neutral {
+  color: var(--color-ink-muted);
+  background: var(--color-neutral-soft);
 }

@@ -1,23 +1,59 @@
-/* Design tokens. Applied once via the .theme class on <body>; components read only these variables. */
+/* Design tokens from UI Pro Max --design-system ("workforce scheduling staff roster operations dashboard"):
+   dark, high-contrast app shell; green = filled, red = unfilled. Fonts are local stacks only (no remote fetch).
+   Applied once via the .theme class on <body>; components read only these variables. */
 .theme {
-  --color-ink: #14202b;
-  --color-ink-muted: #4d5d6b;
-  --color-surface: #f5f7f9;
-  --color-surface-raised: #ffffff;
-  --color-line: #d5dde4;
-  --color-danger: #a8231a;
-  --color-danger-soft: #fdecea;
-  --color-success: #17663f;
-  --color-success-soft: #e4f4ea;
+  --color-bg: #020617;
+  --color-surface: #0e1223;
+  --color-surface-sunken: #1a1e2f;
+  --color-ink: #f8fafc;
+  --color-ink-muted: #94a3b8;
+  --color-line: #334155;
+  --color-primary: #e2e8f0;
+  --color-ring: #ffffff;
+  /* Status text uses lighter tints so it clears 4.5:1 on the dark card; base hues are for borders. */
+  --color-success: #4ade80;
+  --color-success-border: #16a34a;
+  --color-success-soft: #052e1a;
+  --color-danger: #fca5a5;
+  --color-danger-border: #dc2626;
+  --color-danger-soft: #3b0d0d;
+  --color-neutral-soft: #1e293b;
+
   --space-1: 0.25rem;
   --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 2rem;
-  --radius: 6px;
-  --font-body: system-ui, sans-serif;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --shadow: none;
+  --font-body: "Fira Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-2xl: 1.75rem;
+  --duration: 200ms;
 
   margin: 0;
+  min-height: 100vh;
   font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
   color: var(--color-ink);
-  background: var(--color-surface);
+  background: var(--color-bg);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+}
+
+.theme :focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme * {
+    transition: none !important;
+  }
 }

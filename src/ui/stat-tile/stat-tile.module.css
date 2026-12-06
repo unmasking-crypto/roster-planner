@@ -1,0 +1,39 @@
+.tile {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.label {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.value {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+.neutral {
+  border-left-color: var(--color-line);
+}
+.success {
+  border-left-color: var(--color-success-border);
+}
+.danger {
+  border-left-color: var(--color-danger-border);
+}
+.primary {
+  border-left-color: var(--color-ink-muted);
+}

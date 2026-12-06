@@ -1,0 +1,33 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-line);
+}
+.eyebrow {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.subtitle {
+  margin: var(--space-2) 0 0;
+  max-width: 48rem;
+  color: var(--color-ink-muted);
+}
+.meta {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}

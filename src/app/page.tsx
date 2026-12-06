@@ -2,9 +2,10 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { generateRoster } from "@/application/generate-roster";
 import type { Reason } from "@/domain/rules";
+import type { Assignment, UnfilledShift } from "@/domain/scheduler";
 import { getPrisma } from "@/infrastructure/db/client";
 import { prismaRosterRepository } from "@/infrastructure/db/prisma-roster-repository";
-import { Badge, formatWeekMinute } from "@ui/index";
+import { Badge, Card, DataTable, formatWeekMinute, PageHeader, StatTile } from "@ui/index";
 import styles from "./page.module.css";
 
 const REASON_LABEL: Record<Reason, string> = {
@@ -17,12 +18,13 @@ const REASON_LABEL: Record<Reason, string> = {
 export default function Home() {
   return (
     <main className={styles.main}>
-      <h1>Weekly roster</h1>
-      <p className={styles.lead}>
-        Seeded fake staff and shifts. A shift is only assigned when every rule holds; otherwise it is listed as unfilled
-        with how many staff failed each rule.
-      </p>
-      <Suspense fallback={<p>Building roster…</p>}>
+      <PageHeader
+        eyebrow="Roster planner · Mon–Sun"
+        title="Weekly roster"
+        subtitle="A shift is assigned only when every rule holds: availability, role, 10 hours' rest and weekly hours. Otherwise it is listed as unfilled with the reasons, never guessed."
+        meta="Seeded sample data · built per request"
+      />
+      <Suspense fallback={<p className={styles.loading}>Building roster…</p>}>
         <Roster />
       </Suspense>
     </main>
@@ -34,74 +36,77 @@ async function Roster() {
   const roster = await generateRoster(prismaRosterRepository(getPrisma()));
   const staffName = new Map(roster.staff.map((s) => [s.id, s.name]));
   const roleName = new Map(roster.roles.map((r) => [r.id, r.name]));
-  const shift = new Map(roster.shifts.map((s) => [s.id, s]));
-  const byStart = (a: { shiftId: string }, b: { shiftId: string }) =>
-    shift.get(a.shiftId)!.startMinute - shift.get(b.shiftId)!.startMinute;
-  const when = (id: string) => `${formatWeekMinute(shift.get(id)!.startMinute)}–${formatWeekMinute(shift.get(id)!.endMinute).slice(4)}`;
-  const role = (id: string) => roleName.get(shift.get(id)!.roleId);
+  const shiftById = new Map(roster.shifts.map((s) => [s.id, s]));
+  const shiftOf = (row: { shiftId: string }) => shiftById.get(row.shiftId)!;
+  const byStart = (a: { shiftId: string }, b: { shiftId: string }) => shiftOf(a).startMinute - shiftOf(b).startMinute;
+  const day = (row: { shiftId: string }) => formatWeekMinute(shiftOf(row).startMinute).slice(0, 3);
+  const time = (row: { shiftId: string }) =>
+    `${formatWeekMinute(shiftOf(row).startMinute).slice(4)}–${formatWeekMinute(shiftOf(row).endMinute).slice(4)}`;
+  const role = (row: { shiftId: string }) => roleName.get(shiftOf(row).roleId);
+
+  const total = roster.shifts.length;
+  const filled = roster.assignments.length;
+  const fillRate = total === 0 ? 100 : Math.round((filled / total) * 100);
 
   return (
     <>
-      <p>
-        <Badge tone="success">{roster.assignments.length} filled</Badge>{" "}
-        <Badge tone="danger">{roster.unfilled.length} unfilled</Badge> of {roster.shifts.length} shifts
-      </p>
+      <dl className={styles.stats} aria-label="Roster summary">
+        <StatTile label="Shifts" value={total} hint="this week" tone="primary" />
+        <StatTile label="Filled" value={filled} hint={`${fillRate}% fill rate`} tone="success" />
+        <StatTile label="Unfilled" value={roster.unfilled.length} hint="need attention" tone="danger" />
+        <StatTile label="Staff" value={roster.staff.length} hint={`${roster.roles.length} roles`} />
+      </dl>
 
-      <section className={styles.section} aria-labelledby="unfilled">
-        <h2 id="unfilled">Unfilled shifts</h2>
-        {roster.unfilled.length === 0 ? (
-          <p>Every shift is filled.</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">Shift</th>
-                <th scope="col">Role</th>
-                <th scope="col">Why nobody qualified (staff failing each rule)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...roster.unfilled].sort(byStart).map((u) => (
-                <tr key={u.shiftId}>
-                  <td>{when(u.shiftId)}</td>
-                  <td>{role(u.shiftId)}</td>
-                  <td className={styles.reasons}>
-                    {(Object.entries(u.reasons) as [Reason, number][])
-                      .filter(([, count]) => count > 0)
-                      .map(([reason, count]) => (
-                        <Badge key={reason} tone="danger">
-                          {REASON_LABEL[reason]}: {count}
-                        </Badge>
-                      ))}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      <Card
+        title="Unfilled shifts"
+        description={`Nobody met every rule. Counts show how many of the ${roster.staff.length} staff failed each rule.`}
+        actions={<Badge tone={roster.unfilled.length ? "danger" : "success"}>{roster.unfilled.length} unfilled</Badge>}
+      >
+        <DataTable<UnfilledShift>
+          caption="Unfilled shifts with reasons"
+          rows={[...roster.unfilled].sort(byStart)}
+          rowKey={(u) => u.shiftId}
+          empty="Every shift is filled."
+          columns={[
+            { header: "Day", cell: (u) => <span className={styles.day}>{day(u)}</span> },
+            { header: "Time", cell: time, numeric: true },
+            { header: "Role", cell: role },
+            {
+              header: "Why nobody qualified",
+              cell: (u) => (
+                <span className={styles.reasons}>
+                  {(Object.entries(u.reasons) as [Reason, number][])
+                    .filter(([, count]) => count > 0)
+                    .map(([reason, count]) => (
+                      <Badge key={reason} tone="danger">
+                        {REASON_LABEL[reason]} · {count}
+                      </Badge>
+                    ))}
+                </span>
+              ),
+            },
+          ]}
+        />
+      </Card>
 
-      <section className={styles.section} aria-labelledby="assigned">
-        <h2 id="assigned">Assigned shifts</h2>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col">Shift</th>
-              <th scope="col">Role</th>
-              <th scope="col">Staff</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...roster.assignments].sort(byStart).map((a) => (
-              <tr key={a.shiftId}>
-                <td>{when(a.shiftId)}</td>
-                <td>{role(a.shiftId)}</td>
-                <td>{staffName.get(a.staffId)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <Card
+        title="Assigned shifts"
+        description="Each assignment passed all four rules."
+        actions={<Badge tone="success">{filled} assigned</Badge>}
+      >
+        <DataTable<Assignment>
+          caption="Assigned shifts"
+          rows={[...roster.assignments].sort(byStart)}
+          rowKey={(a) => a.shiftId}
+          empty="No shifts could be assigned."
+          columns={[
+            { header: "Day", cell: (a) => <span className={styles.day}>{day(a)}</span> },
+            { header: "Time", cell: time, numeric: true },
+            { header: "Role", cell: (a) => <span className={styles.muted}>{role(a)}</span> },
+            { header: "Staff", cell: (a) => staffName.get(a.staffId) },
+          ]}
+        />
+      </Card>
     </>
   );
 }
