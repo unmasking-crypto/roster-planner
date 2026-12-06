@@ -56,7 +56,7 @@ const eslintConfig = defineConfig([
   // Zod choke points (docs/engineering.md › Validation): env is read and parsed in one place.
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/infrastructure/env.ts", "src/**/*.test.{ts,tsx}"],
+    ignores: ["src/infrastructure/env.ts", "src/**/*.test.{ts,tsx}", "src/test/**"],
     rules: {
       "no-restricted-properties": [
         "error",
