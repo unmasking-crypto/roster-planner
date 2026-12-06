@@ -15,7 +15,7 @@ How the Roster Planner is built. Big trade-offs live in [ADRs](adr/README.md); e
 Add a dependency only when it removes more code than it adds.
 
 ## Structure
-`app → application → domain`, `infrastructure → domain`, `app → ui`. See [ADR 0001](adr/0001-layered-architecture.md).
+`app → application → domain`, `infrastructure → application, domain`, `app → ui, infrastructure` (app is the composition root). See [ADR 0001](adr/0001-layered-architecture.md).
 - `domain`: pure functions and types. No I/O, no framework.
 - `application`: use cases that depend on port interfaces, not on Prisma.
 - `infrastructure`: implements ports (Prisma, rate limiter, logger).

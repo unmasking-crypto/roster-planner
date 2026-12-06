@@ -18,3 +18,7 @@ The roster rules can be tested without a DB or Next. Adding a layer or crossing 
 ## Alternatives considered
 - **Feature folders + boundaries**: groups by feature, but with only one feature the grouping adds nothing.
 - **Flat Next default**: fastest, but there's nothing to enforce.
+
+## Amendment (2026-12-06, decided by user)
+The original rules left no layer able to wire infrastructure into use cases. **`app` is the composition root:** it may also import `infrastructure`, and type-only imports from `domain`. `application` still depends only on `domain` and its own ports.
+Enforced in `eslint.config.mjs` and proven by `src/test/architecture.test.ts`.
