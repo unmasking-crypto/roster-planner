@@ -12,19 +12,21 @@
 3. **Foundation on `main`** in small verified commits: scaffold → tests → lint boundaries → Zod env → Prisma → CI/CodeQL/Dependabot → changesets.
 4. **Features by PR** that I review and approve: domain + seed (#4), platform (#5), roster page (#6), then git hook (#7), DB validation (#8), UI (#9), unfilled explanations.
 
-## Representative steering
-- *"ask ME QUESTIONS WHEN NEEDED to define architecture decisions … new features … will be PR driven approved by me"*
-- *"Debate if there's ADRs needed or is this something that should just be in a ENGINEERING … file"* → cut ADRs from 9 to 5; conventions moved to `docs/engineering.md`.
-- *"I don't like this inside the docs … this is stupid"* → removed a bookkeeping table; rationale lives in the commit message.
-- *"your only allowed to create PR's when I approve"*
-- *"wtf is the point of Nurse Not available · 5 Missing role · 6"* → reasons became per-person blockers plus coverage by role.
+## Representative steering instructions (paraphrased)
+| Instruction to the agent | Effect |
+|---|---|
+| "Propose 2-3 options with a recommendation for every architecture decision and wait for my choice; features go through pull requests I approve." | Every design choice was made by me and recorded as an ADR at the time; all feature work landed through reviewed PRs. |
+| "Only record system-level decisions as ADRs; conventions belong in the engineering guide." | ADRs reduced from 9 to 5; library choices and conventions moved to `docs/engineering.md`. |
+| "Keep the docs lean; operational bookkeeping belongs in commit messages." | Rationale for one-off fixes (e.g. the dependency override) lives in the commit history, not in the guides. |
+| "Do not open a pull request without my explicit approval." | Set mid-build; from then on, every PR was opened only after sign-off. |
+| "The unfilled-shift reasons must be actionable for a roster manager, not aggregate counts." | Reasons became per-person blockers (availability, rest clash with the named shift, hours used vs cap) plus a coverage-by-role view. |
 
 ## Where I intervened
-- Rejected a doc structure copied from a reference repo; asked for a plan fitted to this brief.
-- Changed the enforcement point: Claude-only hook → git pre-commit hook for every committer.
-- Asked for Zod at every boundary, which added validation of database rows.
-- Rejected the first UI as unclear; required actionable explanations.
-- Flagged agent decisions made without asking (a lint scope narrowed in #4) for review.
+- **Documentation structure:** redirected the agent from a structure modelled on another project to one fitted to this brief (README, engineering guide, five ADRs, evidence pack).
+- **Enforcement point:** replaced an agent-only commit hook with a git pre-commit hook, so `npm run verify` guards every committer.
+- **Validation scope:** extended Zod validation to the database boundary, so stored rows are checked before scheduling.
+- **Product quality:** rejected the first UI as not actionable and set the bar for per-person explanations and role coverage.
+- **Agent autonomy:** reviewed and called out a decision a sub-agent made without asking (narrowing a lint rule's scope in #4).
 
 ## How output was reviewed and verified
 - Every commit passes `npm run verify` (lint incl. layer rules, typecheck, tests with a 70% coverage gate); enforced by hook and CI.
