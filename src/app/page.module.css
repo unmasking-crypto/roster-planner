@@ -32,3 +32,8 @@
   display: grid;
   gap: var(--space-1);
 }
+/* Keep linked rows clear of the viewport edge when jumped to from the week grid. */
+.main :target {
+  scroll-margin-top: 5rem;
+  outline: 2px solid var(--color-danger-border);
+}

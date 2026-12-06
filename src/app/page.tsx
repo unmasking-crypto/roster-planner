@@ -3,11 +3,22 @@ import { Suspense } from "react";
 import { generateRoster } from "@/application/generate-roster";
 import type { Reason } from "@/domain/rules";
 import { roleCoverage, type RoleCoverage } from "@/application/role-coverage";
+import { weekColumns, type DayKey } from "@/application/week-columns";
 import type { Assignment, Candidate, UnfilledShift } from "@/domain/scheduler";
 import { getPrisma } from "@/infrastructure/db/client";
 import { prismaRosterRepository } from "@/infrastructure/db/prisma-roster-repository";
-import { Badge, Card, DataTable, formatWeekMinute, PageHeader, StatTile } from "@ui/index";
+import { Badge, Card, DataTable, formatWeekMinute, PageHeader, ShiftBlock, StatTile, WeekGrid } from "@ui/index";
 import styles from "./page.module.css";
+
+const DAY_NAME: Record<DayKey, string> = {
+  mon: "Monday",
+  tue: "Tuesday",
+  wed: "Wednesday",
+  thu: "Thursday",
+  fri: "Friday",
+  sat: "Saturday",
+  sun: "Sunday",
+};
 
 const hours = (minutes: number) => `${Math.round((minutes / 60) * 10) / 10}h`;
 
@@ -67,6 +78,39 @@ async function Roster() {
       </dl>
 
       <Card
+        title="Week at a glance"
+        description="Every shift by day. Green is filled; red is unfilled. Select a red shift to see why."
+      >
+        <WeekGrid
+          label="Shifts by day"
+          columns={weekColumns(roster).map((col) => ({
+            key: col.day,
+            heading: DAY_NAME[col.day],
+            children:
+              col.blocks.length === 0 ? (
+                <span className={styles.muted}>No shifts</span>
+              ) : (
+                col.blocks.map((b) => {
+                  const t = `${formatWeekMinute(b.startMinute).slice(4)}–${formatWeekMinute(b.endMinute).slice(4)}`;
+                  return b.staffName ? (
+                    <ShiftBlock key={b.shiftId} tone="success" time={t} title={b.staffName} detail={b.roleName} />
+                  ) : (
+                    <ShiftBlock
+                      key={b.shiftId}
+                      tone="danger"
+                      time={t}
+                      title={b.roleName}
+                      detail="Unfilled"
+                      href={`#shift-${b.shiftId}`}
+                    />
+                  );
+                })
+              ),
+          }))}
+        />
+      </Card>
+
+      <Card
         title="Unfilled shifts"
         description="For each shift: the staff who hold the role, and exactly what stopped each of them."
         actions={<Badge tone={roster.unfilled.length ? "danger" : "success"}>{roster.unfilled.length} unfilled</Badge>}
@@ -75,6 +119,7 @@ async function Roster() {
           caption="Unfilled shifts with reasons"
           rows={[...roster.unfilled].sort(byStart)}
           rowKey={(u) => u.shiftId}
+          rowId={(u) => `shift-${u.shiftId}`}
           empty="Every shift is filled."
           columns={[
             { header: "Day", cell: (u) => <span className={styles.day}>{day(u)}</span> },
