@@ -53,6 +53,27 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // Zod choke points (docs/engineering.md › Validation): env is read and parsed in one place.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/infrastructure/env.ts", "src/**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        { object: "process", property: "env", message: "Read config through getEnv() in src/infrastructure/env.ts." },
+      ],
+    },
+  },
+  // Request input (NextRequest, headers, cookies) is only read in app; inner layers stay framework-free.
+  {
+    files: ["src/{domain,application,infrastructure,ui}/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["next/server", "next/headers"], message: "Request input is parsed in src/app only." }] },
+      ],
+    },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
 ]);
 
