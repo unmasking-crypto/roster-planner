@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     files: ["src/**/*.{ts,tsx}"],
+    // src/proxy.ts is Next's single-file entry point; boundary elements only match folders. It stays thin (see file).
+    ignores: ["src/proxy.ts"],
     plugins: { boundaries },
     settings: {
       "boundaries/elements": [
