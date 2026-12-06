@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { generateRoster } from "@/application/generate-roster";
 import type { Reason } from "@/domain/rules";
+import { filterRoster } from "@/application/filter-roster";
 import { roleCoverage, type RoleCoverage } from "@/application/role-coverage";
 import { staffUtilisation, type StaffUtilisation } from "@/application/staff-utilisation";
 import { weekColumns, type DayKey } from "@/application/week-columns";
@@ -9,6 +11,7 @@ import type { Assignment, Candidate, UnfilledShift } from "@/domain/scheduler";
 import { getPrisma } from "@/infrastructure/db/client";
 import { prismaRosterRepository } from "@/infrastructure/db/prisma-roster-repository";
 import { Badge, Card, DataTable, formatWeekMinute, Meter, PageHeader, ShiftBlock, StatTile, WeekGrid } from "@ui/index";
+import { parseFilters, type FilterName } from "./filters";
 import styles from "./page.module.css";
 
 const DAY_NAME: Record<DayKey, string> = {
@@ -21,9 +24,12 @@ const DAY_NAME: Record<DayKey, string> = {
   sun: "Sunday",
 };
 
+const RESET_TEXT = (reset: FilterName[]) =>
+  `Ignored an unrecognised ${reset.join(" and ")} filter; showing ${reset.length > 1 ? "all days and roles" : reset[0] === "day" ? "all days" : "all roles"}.`;
+
 const hours = (minutes: number) => `${Math.round((minutes / 60) * 10) / 10}h`;
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className={styles.main}>
       <PageHeader
@@ -33,18 +39,21 @@ export default function Home() {
         meta="Seeded sample data · built per request"
       />
       <Suspense fallback={<p className={styles.loading}>Building roster…</p>}>
-        <Roster />
+        <Roster searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function Roster() {
+async function Roster({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   await connection(); // the roster is computed per request from live data (ADR 0004)
-  const roster = await generateRoster(prismaRosterRepository(getPrisma()));
-  const staffName = new Map(roster.staff.map((s) => [s.id, s.name]));
-  const roleName = new Map(roster.roles.map((r) => [r.id, r.name]));
-  const shiftById = new Map(roster.shifts.map((s) => [s.id, s]));
+  const full = await generateRoster(prismaRosterRepository(getPrisma()));
+  const { filter, reset } = parseFilters(await searchParams, full.roles.map((r) => r.id));
+  // Lists and KPIs follow the filter; staff and coverage stay whole-week so capacity isn't misread.
+  const roster = filterRoster(full, filter);
+  const staffName = new Map(full.staff.map((s) => [s.id, s.name]));
+  const roleName = new Map(full.roles.map((r) => [r.id, r.name]));
+  const shiftById = new Map(full.shifts.map((s) => [s.id, s]));
   const shiftOf = (row: { shiftId: string }) => shiftById.get(row.shiftId)!;
   const byStart = (a: { shiftId: string }, b: { shiftId: string }) => shiftOf(a).startMinute - shiftOf(b).startMinute;
   const day = (row: { shiftId: string }) => formatWeekMinute(shiftOf(row).startMinute).slice(0, 3);
@@ -71,11 +80,49 @@ async function Roster() {
 
   return (
     <>
+      <form className={styles.filters} method="get" aria-label="Filter shifts">
+        <label className={styles.field}>
+          <span>Day</span>
+          <select name="day" defaultValue={filter.day ?? ""}>
+            <option value="">All days</option>
+            {(Object.keys(DAY_NAME) as DayKey[]).map((d) => (
+              <option key={d} value={d}>
+                {DAY_NAME[d]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={styles.field}>
+          <span>Role</span>
+          <select name="role" defaultValue={filter.roleId ?? ""}>
+            <option value="">All roles</option>
+            {full.roles.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className={styles.apply} type="submit">
+          Apply
+        </button>
+        {(filter.day || filter.roleId) && (
+          <Link className={styles.clear} href="/">
+            Clear filters
+          </Link>
+        )}
+      </form>
+      {reset.length > 0 && (
+        <p className={styles.notice} role="status">
+          {RESET_TEXT(reset)}
+        </p>
+      )}
+
       <dl className={styles.stats} aria-label="Roster summary">
         <StatTile label="Shifts" value={total} hint="this week" tone="primary" />
         <StatTile label="Filled" value={filled} hint={`${fillRate}% fill rate`} tone="success" />
         <StatTile label="Unfilled" value={roster.unfilled.length} hint="need attention" tone="danger" />
-        <StatTile label="Staff" value={roster.staff.length} hint={`${roster.roles.length} roles`} />
+        <StatTile label="Staff" value={full.staff.length} hint={`${full.roles.length} roles`} />
       </dl>
 
       <Card
@@ -149,7 +196,7 @@ async function Roster() {
       <Card title="Staff" description="Hours assigned against each person's weekly cap; spare capacity shows who could absorb more.">
         <DataTable<StaffUtilisation>
           caption="Staff utilisation"
-          rows={staffUtilisation(roster)}
+          rows={staffUtilisation(full)}
           rowKey={(p) => p.staffId}
           empty="No staff."
           columns={[
@@ -175,7 +222,7 @@ async function Roster() {
       <Card title="Coverage by role" description="Where demand outruns the staff who can cover it.">
         <DataTable<RoleCoverage>
           caption="Coverage by role"
-          rows={roleCoverage(roster)}
+          rows={roleCoverage(full)}
           rowKey={(r) => r.roleId}
           empty="No roles."
           columns={[
