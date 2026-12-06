@@ -34,6 +34,7 @@ Add a dependency only when it removes more code than it adds.
 - Validate env vars, route params and seed data with Zod at the edge. Trust the types inside.
 - **Schemas live with their owner:** entity schemas in `src/domain` (types come from `z.infer`), the env schema in `src/infrastructure/env.ts`, request input schemas next to their route in `src/app`. No shared `schemas/` folder.
 - **Enforced by lint:** `process.env` is banned everywhere except `src/infrastructure/env.ts`, which parses it once. Request input (`searchParams`, `params`, request bodies) is read only in `src/app`.
+- **Database rows are a boundary too:** the Prisma repository parses what it loads with `RosterInputSchema`; on failure it logs the failing paths (never values) and throws `InvalidRosterDataError`, so the page shows the safe error state instead of a roster built from bad data.
 - Every schema has a test showing it rejects bad input.
 - Responses and logs never contain stack traces, SQL or file paths. Logs are one JSON object per line.
 
