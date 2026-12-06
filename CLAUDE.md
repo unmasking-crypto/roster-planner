@@ -28,7 +28,7 @@ docs/                engineering.md, adr/
 1. **Ask before deciding.** Architecture, rules or trade-offs: give 2-3 options with a recommendation and wait. Then write an ADR (`docs/adr/`) before coding it.
 2. **Read the Next docs first** in `node_modules/next/dist/docs/` before using any Next API.
 3. **Tests with every change.** Property-based tests for roster rules. ≥70% coverage on new code.
-4. **Commit after each passing step.** Small Conventional Commits; `npm run verify` green first.
+4. **Commit after each passing step.** Small Conventional Commits; `npm run verify` green first (a PreToolUse hook blocks `git commit` otherwise).
 5. **Core on `main`, features by PR.** After the scaffold, every feature goes on a branch with a PR opened via the `create-pr` skill (includes a changeset). The user approves; never merge.
 6. **Zod at every trust boundary** (route params, form/API input, env, seed data).
 7. **Safe failure.** No stack traces, SQL or file paths in responses or logs.
