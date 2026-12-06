@@ -1,7 +1,7 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { createMigratedDatabaseUrl } from "@/test/migrated-database";
 import { createPrismaClient } from "./client";
-import { prismaRosterRepository } from "./prisma-roster-repository";
+import { InvalidRosterDataError, prismaRosterRepository } from "./prisma-roster-repository";
 
 describe("prismaRosterRepository", () => {
   const prisma = createPrismaClient(createMigratedDatabaseUrl());
@@ -33,5 +33,13 @@ describe("prismaRosterRepository", () => {
       ],
       shifts: [{ id: "s1", roleId: "nurse", startMinute: 480, endMinute: 960 }],
     });
+  });
+
+  it("withholds the week when a stored row breaks the domain schema", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    await prisma.shift.create({ data: { id: "bad", roleId: "nurse", startMinute: 900, endMinute: 600 } });
+    await expect(prismaRosterRepository(prisma).loadWeek()).rejects.toBeInstanceOf(InvalidRosterDataError);
+    expect(JSON.stringify(err.mock.calls)).toContain("roster_data_invalid");
+    err.mockRestore();
   });
 });
