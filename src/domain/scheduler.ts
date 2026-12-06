@@ -1,8 +1,16 @@
-import { REASONS, durationMinutes, hasRole, isAvailable, violations, type Reason } from "./rules";
+import { REASONS, durationMinutes, hasRest, hasRole, isAvailable, violations, type Reason } from "./rules";
 import type { Shift, Staff } from "./schemas";
 
 export type Assignment = { shiftId: string; staffId: string };
-export type UnfilledShift = { shiftId: string; reasons: Record<Reason, number> };
+/** A staff member who holds the shift's role but was blocked, with what blocked them. */
+export type Candidate = {
+  staffId: string;
+  reasons: Reason[];
+  assignedMinutes: number;
+  /** Set when INSUFFICIENT_REST: the already-assigned shift that is too close. */
+  restConflictShiftId?: string;
+};
+export type UnfilledShift = { shiftId: string; reasons: Record<Reason, number>; candidates: Candidate[] };
 export type Roster = { assignments: Assignment[]; unfilled: UnfilledShift[] };
 
 const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -29,7 +37,14 @@ export function buildRoster(staff: Staff[], shifts: Shift[]): Roster {
     if (eligible.length === 0) {
       const reasons = Object.fromEntries(REASONS.map((r) => [r, 0])) as Record<Reason, number>;
       for (const f of failures) for (const r of f.failed) reasons[r]++;
-      roster.unfilled.push({ shiftId: shift.id, reasons });
+      // Only role holders are real candidates; listing everyone else's MISSING_ROLE explains nothing.
+      const candidates = failures
+        .filter((f) => hasRole(f.p, shift))
+        .map(({ p, failed }): Candidate => {
+          const clash = assigned.get(p.id)!.find((a) => !hasRest([a], shift));
+          return { staffId: p.id, reasons: failed, assignedMinutes: minutes(p), ...(clash && { restConflictShiftId: clash.id }) };
+        });
+      roster.unfilled.push({ shiftId: shift.id, reasons, candidates });
       continue;
     }
     // people is sorted by id and reduce keeps the first minimum, so ties go to the lowest id.
