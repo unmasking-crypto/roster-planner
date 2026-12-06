@@ -20,8 +20,9 @@ Runs automatically on every commit (`.githooks/pre-commit`) and in CI.
 | Changeset present | CI `changeset` job | – | ✓ (PRs) |
 
 ## Results (latest)
-- 81 tests passing; coverage 100% lines, ~98% statements, ~89% branches.
-- CI green on merged PRs (#4, #5, #6): verify, audit, changeset, CodeQL.
+- 98 tests passing; coverage ~98% lines.
+- 24 test files across all layers, including property-based roster invariants (fast-check) and a Prisma integration test on a migrated temp SQLite DB.
+- CI green on `main` and merged PRs: verify, audit, changeset, CodeQL.
 - Manual: health `200 {"status":"ok"}`; 4th request with `RATE_LIMIT_MAX=3` → `429`, `Retry-After: 60`; page renders KPIs, unfilled shifts with blockers, coverage by role.
 
 ## Known gaps

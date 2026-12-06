@@ -4,7 +4,11 @@
 - **Claude Code** (Claude Opus 5.5) as the primary implementer, in the terminal.
 - **Sub-agents** (Claude Code forks) for parallel feature work: the roster domain PR (#4) and the UI redesign (#9), each with a written brief and hard rules.
 - **Skills:** `create-pr` (repo, `.claude/skills/`), writes the changeset and the structured PR body; **UI Pro Max** (installed at user level) generated the design system (dark ops-dashboard palette, layout pattern, a11y checklist).
+- **Ponytail** (Claude Code plugin, user level): kept the agent on the smallest complete change (reuse before writing, no speculative abstractions, a test for every non-trivial branch). Chosen to save tokens and review time in a 3-hour box: less generated code meant less code for me to read and verify.
 - **Guardrails in the repo:** `CLAUDE.md` (rules + "read X when doing Y"), `.claude/settings.json` (only project commands allowed), ESLint boundaries, the verify git hook, CI.
+
+## Time spent
+About 1h40m of build (first commit 17:19, last feature commit 18:59, 6 Dec 2026), plus packaging. Tool: Claude Code with Claude Opus 5.5.
 
 ## How the work was decomposed
 1. **Agent files first:** CLAUDE.md, AGENTS.md, engineering conventions, ADR template, scoped permissions.
