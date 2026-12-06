@@ -7,4 +7,4 @@
 - Copy `0000-template.md` to `NNNN-short-title.md` (next number, kebab-case).
 - Never edit an accepted ADR's decision. Supersede it with a new ADR and update the old one's Status.
 
-Not ADRs: UI style rules and the PR process. Those live as skills in `.claude/skills/`.
+Not ADRs: the PR process. It lives as a skill in `.claude/skills/`.

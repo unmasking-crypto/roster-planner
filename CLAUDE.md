@@ -21,7 +21,7 @@ src/infrastructure/  Prisma repos, rate limiter, logger
 src/app/             Next routes/pages, thin: zod parse → use case → render
 prisma/              schema + seed
 docs/                engineering.md, adr/
-.claude/skills/      ui-ux-pro-max (UI work), create-pr (opening PRs)
+.claude/skills/      create-pr (opening PRs)
 ```
 
 ## Rules for every session
@@ -38,4 +38,4 @@ docs/                engineering.md, adr/
 ## Deeper docs (load only when needed)
 - Conventions: [docs/engineering.md](docs/engineering.md)
 - Decisions: [docs/adr/README.md](docs/adr/README.md)
-- UI work: `.claude/skills/ui-ux-pro-max/SKILL.md`
+- Opening PRs: `.claude/skills/create-pr/SKILL.md`
