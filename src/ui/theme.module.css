@@ -47,6 +47,47 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Light palette: used when the OS prefers light (unless dark was chosen) or when light was chosen. */
+.theme[data-theme="light"] {
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f1f5f9;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-line: #cbd5e1;
+  --color-primary: #1e293b;
+  --color-ring: #0f172a;
+  --color-success: #166534;
+  --color-success-border: #16a34a;
+  --color-success-soft: #dcfce7;
+  --color-danger: #991b1b;
+  --color-danger-border: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-neutral-soft: #e2e8f0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  .theme:not([data-theme="dark"]) {
+    --color-bg: #f8fafc;
+    --color-surface: #ffffff;
+    --color-surface-sunken: #f1f5f9;
+    --color-ink: #0f172a;
+    --color-ink-muted: #475569;
+    --color-line: #cbd5e1;
+    --color-primary: #1e293b;
+    --color-ring: #0f172a;
+    --color-success: #166534;
+    --color-success-border: #16a34a;
+    --color-success-soft: #dcfce7;
+    --color-danger: #991b1b;
+    --color-danger-border: #dc2626;
+    --color-danger-soft: #fee2e2;
+    --color-neutral-soft: #e2e8f0;
+    color-scheme: light;
+  }
+}
+
 .theme :focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;

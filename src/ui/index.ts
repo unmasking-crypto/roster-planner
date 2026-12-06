@@ -11,3 +11,5 @@ export { ShiftBlock, WeekGrid, type ShiftBlockTone, type WeekGridColumn } from "
 
 /** Class that applies the design tokens; put it on <body>. */
 export const theme = themeStyles.theme;
+export { AppShell, type NavItem } from "./app-shell/app-shell";
+export { nextTheme, ThemeToggle, type ThemeName } from "./app-shell/theme-toggle";

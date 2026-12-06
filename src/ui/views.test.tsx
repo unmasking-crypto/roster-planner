@@ -35,3 +35,26 @@ describe("view primitives", () => {
     expect(html).toContain('id="row-a"');
   });
 });
+
+describe("AppShell and theme", () => {
+  it("nextTheme flips an explicit choice, else the OS preference", async () => {
+    const { nextTheme } = await import("./app-shell/theme-toggle");
+    expect(nextTheme("light", false)).toBe("dark");
+    expect(nextTheme("dark", true)).toBe("light");
+    expect(nextTheme(undefined, true)).toBe("dark");
+    expect(nextTheme("bogus", false)).toBe("light");
+  });
+
+  it("AppShell renders skip link, labelled nav and the theme switch", async () => {
+    const { AppShell } = await import("./app-shell/app-shell");
+    const html = renderToStaticMarkup(
+      <AppShell product="Roster" nav={[{ href: "#week", label: "Week" }]}>
+        body
+      </AppShell>,
+    );
+    expect(html).toContain('href="#content"');
+    expect(html).toContain('aria-label="Sections"');
+    expect(html).toContain('href="#week"');
+    expect(html).toContain("Switch theme");
+  });
+});
