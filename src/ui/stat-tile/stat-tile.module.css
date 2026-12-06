@@ -17,6 +17,7 @@
   font-size: var(--text-2xl);
   font-weight: 700;
   line-height: 1.2;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .hint {
@@ -28,11 +29,11 @@
   border-left-color: var(--color-line);
 }
 .success {
-  border-left-color: var(--color-success);
+  border-left-color: var(--color-success-border);
 }
 .danger {
-  border-left-color: var(--color-danger);
+  border-left-color: var(--color-danger-border);
 }
 .primary {
-  border-left-color: var(--color-primary);
+  border-left-color: var(--color-ink-muted);
 }

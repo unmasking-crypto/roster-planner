@@ -13,10 +13,12 @@
 .danger {
   color: var(--color-danger);
   background: var(--color-danger-soft);
+  box-shadow: inset 0 0 0 1px var(--color-danger-border);
 }
 .success {
   color: var(--color-success);
   background: var(--color-success-soft);
+  box-shadow: inset 0 0 0 1px var(--color-success-border);
 }
 .neutral {
   color: var(--color-ink-muted);
