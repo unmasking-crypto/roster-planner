@@ -5,8 +5,6 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],
-    // shortcut: allows an empty suite until the first domain tests land; remove with the domain PR.
-    passWithNoTests: true,
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
