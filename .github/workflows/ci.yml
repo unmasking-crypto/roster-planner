@@ -36,6 +36,24 @@ jobs:
       - run: npx prisma migrate deploy
       - run: npm run build
 
+  changeset:
+    # Dependabot PRs carry no changeset; their summary is the PR itself.
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Fails when the PR changes the app without a changeset.
+      - run: npx changeset status --since=origin/${{ github.base_ref }}
+
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
