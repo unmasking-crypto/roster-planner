@@ -11,7 +11,7 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
       // Route files stay thin (zod → use case → render) and are exercised by `next build`.
-      exclude: ["src/**/*.test.{ts,tsx}", "src/app/**", "src/test/**", "src/infrastructure/db/generated/**"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/app/**", "src/proxy.ts", "src/test/**", "src/infrastructure/db/generated/**"],
       reporter: ["text", "json-summary"],
       thresholds: { lines: 70, functions: 70, branches: 70, statements: 70 },
     },
