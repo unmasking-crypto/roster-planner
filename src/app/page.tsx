@@ -3,11 +3,12 @@ import { Suspense } from "react";
 import { generateRoster } from "@/application/generate-roster";
 import type { Reason } from "@/domain/rules";
 import { roleCoverage, type RoleCoverage } from "@/application/role-coverage";
+import { staffUtilisation, type StaffUtilisation } from "@/application/staff-utilisation";
 import { weekColumns, type DayKey } from "@/application/week-columns";
 import type { Assignment, Candidate, UnfilledShift } from "@/domain/scheduler";
 import { getPrisma } from "@/infrastructure/db/client";
 import { prismaRosterRepository } from "@/infrastructure/db/prisma-roster-repository";
-import { Badge, Card, DataTable, formatWeekMinute, PageHeader, ShiftBlock, StatTile, WeekGrid } from "@ui/index";
+import { Badge, Card, DataTable, formatWeekMinute, Meter, PageHeader, ShiftBlock, StatTile, WeekGrid } from "@ui/index";
 import styles from "./page.module.css";
 
 const DAY_NAME: Record<DayKey, string> = {
@@ -140,6 +141,32 @@ async function Roster() {
                     ))}
                   </ul>
                 ),
+            },
+          ]}
+        />
+      </Card>
+
+      <Card title="Staff" description="Hours assigned against each person's weekly cap; spare capacity shows who could absorb more.">
+        <DataTable<StaffUtilisation>
+          caption="Staff utilisation"
+          rows={staffUtilisation(roster)}
+          rowKey={(p) => p.staffId}
+          empty="No staff."
+          columns={[
+            { header: "Name", cell: (p) => <span className={styles.day}>{p.name}</span> },
+            { header: "Roles", cell: (p) => <span className={styles.muted}>{p.roles.join(", ")}</span> },
+            { header: "Shifts", cell: (p) => p.shifts, numeric: true },
+            {
+              header: "Hours vs cap",
+              cell: (p) => (
+                <Meter
+                  label={`${p.name} hours`}
+                  value={p.assignedMinutes}
+                  max={p.maxMinutes}
+                  valueText={`${hours(p.assignedMinutes)} / ${hours(p.maxMinutes)}`}
+                  tone={p.assignedMinutes >= p.maxMinutes ? "danger" : "success"}
+                />
+              ),
             },
           ]}
         />
