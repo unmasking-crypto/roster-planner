@@ -14,6 +14,8 @@ export function DataTable<Row>(props: {
   columns: Column<Row>[];
   rows: Row[];
   rowKey: (row: Row) => string;
+  /** Optional DOM id per row, so other views can link to it. */
+  rowId?: (row: Row) => string;
   empty: ReactNode;
 }) {
   if (props.rows.length === 0) return <p className={styles.empty}>{props.empty}</p>;
@@ -32,7 +34,7 @@ export function DataTable<Row>(props: {
         </thead>
         <tbody>
           {props.rows.map((row) => (
-            <tr key={props.rowKey(row)}>
+            <tr key={props.rowKey(row)} id={props.rowId?.(row)}>
               {props.columns.map((c) => (
                 <td key={c.header} className={c.numeric ? styles.numeric : undefined}>
                   {c.cell(row)}
