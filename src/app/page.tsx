@@ -181,8 +181,18 @@ async function Roster() {
           columns={[
             { header: "Role", cell: (r) => <span className={styles.day}>{r.name}</span> },
             { header: "Staff with role", cell: (r) => r.staff, numeric: true },
-            { header: "Shifts", cell: (r) => r.shifts, numeric: true },
-            { header: "Filled", cell: (r) => r.filled, numeric: true },
+            {
+              header: "Filled of shifts",
+              cell: (r) => (
+                <Meter
+                  label={`${r.name} shifts filled`}
+                  value={r.filled}
+                  max={r.shifts}
+                  valueText={`${r.filled} / ${r.shifts}`}
+                  tone={r.filled === r.shifts ? "success" : "danger"}
+                />
+              ),
+            },
             {
               header: "Status",
               cell: (r) =>
