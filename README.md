@@ -52,7 +52,7 @@ How shifts are assigned: [ADR 0002](docs/adr/0002-greedy-scheduler.md).
 - Greedy scheduler: valid and explainable, but can leave a shift unfilled that a full search could fill.
 - Rate-limit state is per process and resets on restart.
 - Read-only: data changes only through the seed.
-- Dark theme only; no browser end-to-end tests.
+- No browser end-to-end tests.
 
 ## Docs
 | Read | For |

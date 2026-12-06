@@ -31,6 +31,7 @@ describe("buildRoster: examples", () => {
         {
           shiftId: "night",
           reasons: { NOT_AVAILABLE: 2, MISSING_ROLE: 1, INSUFFICIENT_REST: 0, WEEKLY_HOURS_EXCEEDED: 0 },
+          candidates: [{ staffId: "p1", reasons: ["NOT_AVAILABLE"], assignedMinutes: 0 }],
         },
       ],
     });
@@ -48,6 +49,17 @@ describe("buildRoster: examples", () => {
     }));
     const { assignments } = buildRoster([a, b], shifts);
     expect(assignments.map((x) => x.staffId)).toEqual(["p1", "p2", "p1"]);
+  });
+});
+
+describe("buildRoster: unfilled explanations", () => {
+  it("names the conflicting shift when rest blocks the only role holder", () => {
+    const early: Shift = { id: "early", roleId: "cook", startMinute: 480, endMinute: 960 };
+    const late: Shift = { id: "late", roleId: "cook", startMinute: 1020, endMinute: 1380 };
+    const [unfilled] = buildRoster([alex, bo], [early, late]).unfilled;
+    expect(unfilled.candidates).toEqual([
+      { staffId: "p1", reasons: ["INSUFFICIENT_REST"], assignedMinutes: 480, restConflictShiftId: "early" },
+    ]);
   });
 });
 
@@ -89,6 +101,24 @@ describe("buildRoster: invariants", () => {
           }
           const total = Object.values(u.reasons).reduce((a, b) => a + b, 0);
           expect(total).toBeGreaterThanOrEqual(staff.length);
+        }
+      }),
+    );
+  });
+
+  it("candidates: exactly the role holders, each blocked by at least one rule, rest clashes named", () => {
+    fc.assert(
+      fc.property(week, ({ staff, shifts }) => {
+        const shiftById = new Map(shifts.map((s) => [s.id, s]));
+        for (const u of buildRoster(staff, shifts).unfilled) {
+          const shift = shiftById.get(u.shiftId)!;
+          const holders = staff.filter((p) => p.roleIds.includes(shift.roleId)).map((p) => p.id).sort();
+          expect(u.candidates.map((c) => c.staffId).sort()).toEqual(holders);
+          for (const c of u.candidates) {
+            expect(c.reasons.length).toBeGreaterThan(0);
+            expect(c.reasons).not.toContain("MISSING_ROLE");
+            expect(c.restConflictShiftId !== undefined).toBe(c.reasons.includes("INSUFFICIENT_REST"));
+          }
         }
       }),
     );

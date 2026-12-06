@@ -1,0 +1,32 @@
+.meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 10rem;
+}
+.track {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.success {
+  background: var(--color-success-border);
+}
+.danger {
+  background: var(--color-danger-border);
+}
+.neutral {
+  background: var(--color-ink-muted);
+}
+.text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
