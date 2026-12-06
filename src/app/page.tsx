@@ -2,18 +2,14 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { generateRoster } from "@/application/generate-roster";
 import type { Reason } from "@/domain/rules";
-import type { Assignment, UnfilledShift } from "@/domain/scheduler";
+import { roleCoverage, type RoleCoverage } from "@/application/role-coverage";
+import type { Assignment, Candidate, UnfilledShift } from "@/domain/scheduler";
 import { getPrisma } from "@/infrastructure/db/client";
 import { prismaRosterRepository } from "@/infrastructure/db/prisma-roster-repository";
 import { Badge, Card, DataTable, formatWeekMinute, PageHeader, StatTile } from "@ui/index";
 import styles from "./page.module.css";
 
-const REASON_LABEL: Record<Reason, string> = {
-  NOT_AVAILABLE: "Not available",
-  MISSING_ROLE: "Missing role",
-  INSUFFICIENT_REST: "Under 10h rest",
-  WEEKLY_HOURS_EXCEEDED: "Over weekly hours",
-};
+const hours = (minutes: number) => `${Math.round((minutes / 60) * 10) / 10}h`;
 
 export default function Home() {
   return (
@@ -44,6 +40,19 @@ async function Roster() {
     `${formatWeekMinute(shiftOf(row).startMinute).slice(4)}–${formatWeekMinute(shiftOf(row).endMinute).slice(4)}`;
   const role = (row: { shiftId: string }) => roleName.get(shiftOf(row).roleId);
 
+  const span = (s: { startMinute: number; endMinute: number }) =>
+    `${formatWeekMinute(s.startMinute)}–${formatWeekMinute(s.endMinute).slice(4)}`;
+  const maxMinutes = new Map(roster.staff.map((s) => [s.id, s.maxWeeklyMinutes]));
+
+  /** Plain-language blocker for one candidate, e.g. "on Tue 15:00–23:00, needs 10h rest". */
+  const blocker = (u: UnfilledShift, c: Candidate, reason: Reason): string => {
+    if (reason === "NOT_AVAILABLE") return "not available then";
+    if (reason === "INSUFFICIENT_REST") return `working ${span(shiftById.get(c.restConflictShiftId!)!)}, needs 10h rest`;
+    if (reason === "WEEKLY_HOURS_EXCEEDED")
+      return `${hours(c.assignedMinutes)} of ${hours(maxMinutes.get(c.staffId)!)} used, shift adds ${hours(shiftOf(u).endMinute - shiftOf(u).startMinute)}`;
+    return "missing role";
+  };
+
   const total = roster.shifts.length;
   const filled = roster.assignments.length;
   const fillRate = total === 0 ? 100 : Math.round((filled / total) * 100);
@@ -59,7 +68,7 @@ async function Roster() {
 
       <Card
         title="Unfilled shifts"
-        description={`Nobody met every rule. Counts show how many of the ${roster.staff.length} staff failed each rule.`}
+        description="For each shift: the staff who hold the role, and exactly what stopped each of them."
         actions={<Badge tone={roster.unfilled.length ? "danger" : "success"}>{roster.unfilled.length} unfilled</Badge>}
       >
         <DataTable<UnfilledShift>
@@ -72,18 +81,44 @@ async function Roster() {
             { header: "Time", cell: time, numeric: true },
             { header: "Role", cell: role },
             {
-              header: "Why nobody qualified",
-              cell: (u) => (
-                <span className={styles.reasons}>
-                  {(Object.entries(u.reasons) as [Reason, number][])
-                    .filter(([, count]) => count > 0)
-                    .map(([reason, count]) => (
-                      <Badge key={reason} tone="danger">
-                        {REASON_LABEL[reason]} · {count}
-                      </Badge>
+              header: "Who could have taken it, and why not",
+              cell: (u) =>
+                u.candidates.length === 0 ? (
+                  <Badge tone="danger">No staff hold the {role(u)} role</Badge>
+                ) : (
+                  <ul className={styles.candidates}>
+                    {u.candidates.map((c) => (
+                      <li key={c.staffId}>
+                        <strong>{staffName.get(c.staffId)}</strong>{" "}
+                        <span className={styles.muted}>{c.reasons.map((r) => blocker(u, c, r)).join("; ")}</span>
+                      </li>
                     ))}
-                </span>
-              ),
+                  </ul>
+                ),
+            },
+          ]}
+        />
+      </Card>
+
+      <Card title="Coverage by role" description="Where demand outruns the staff who can cover it.">
+        <DataTable<RoleCoverage>
+          caption="Coverage by role"
+          rows={roleCoverage(roster)}
+          rowKey={(r) => r.roleId}
+          empty="No roles."
+          columns={[
+            { header: "Role", cell: (r) => <span className={styles.day}>{r.name}</span> },
+            { header: "Staff with role", cell: (r) => r.staff, numeric: true },
+            { header: "Shifts", cell: (r) => r.shifts, numeric: true },
+            { header: "Filled", cell: (r) => r.filled, numeric: true },
+            {
+              header: "Status",
+              cell: (r) =>
+                r.filled === r.shifts ? (
+                  <Badge tone="success">Covered</Badge>
+                ) : (
+                  <Badge tone="danger">{r.shifts - r.filled} short</Badge>
+                ),
             },
           ]}
         />
