@@ -1,36 +1,51 @@
 # Engineering conventions
 
-Agreed with the user. Changing one of these needs an ADR.
+How the Roster Planner is built. Big trade-offs live in [ADRs](adr/README.md); everything here can change with a normal PR.
 
 ## Stack
-Next.js App Router, TypeScript strict, Prisma + SQLite, Zod, Vitest + fast-check, ESLint.
+| Choice | Why |
+|---|---|
+| Next.js App Router, TypeScript strict, Node 24 | Server components render the roster without a client API layer |
+| Prisma + SQLite file | Zero setup, typed queries, runs in CI |
+| Zod | One schema per trust boundary; types come from `z.infer` |
+| Vitest + fast-check | Fast unit tests; property tests for the roster rules |
+| ESLint + `eslint-plugin-boundaries` | Enforces layers ([ADR 0001](adr/0001-layered-architecture.md)) |
+| `@changesets/cli` | Each PR carries a summary of its change; CI fails a PR without one. Nothing is published |
 
-## Architecture: layers
-`app → application → domain`, `infrastructure → domain`, `app → ui`.
-- `domain`: pure functions and types. No I/O, no framework imports.
-- `application`: use cases. Depends on port interfaces, not on Prisma.
-- `infrastructure`: implements ports (Prisma, rate limit, logging).
-- `app`: Next routes. Validate with Zod, call a use case, render. No business logic.
+Add a dependency only when it removes more code than it adds.
+
+## Structure
+`app → application → domain`, `infrastructure → domain`, `app → ui`. See [ADR 0001](adr/0001-layered-architecture.md).
+- `domain`: pure functions and types. No I/O, no framework.
+- `application`: use cases that depend on port interfaces, not on Prisma.
+- `infrastructure`: implements ports (Prisma, rate limiter, logger).
+- `app`: Next routes. Parse with Zod → call a use case → render. No business logic.
 - `ui`: shared components. Imports nothing from other layers.
 
-Enforced by `eslint-plugin-boundaries`, not just documented.
-
 ## UI
-- Own primitives in `src/ui` (Button, Card, Table, Badge, Field, Alert), exported from `src/ui/index.ts`, imported as `@ui/...`.
-- `src/ui` is package-shaped so it can move to `packages/ui` later with only an alias change.
-- Styling: a co-located `*.module.css` per component and per page. **No globals.css.**
-- Colours, spacing and type come only from CSS variables (tokens) owned by `src/ui`. No hard-coded values.
-- Configurable through props and variants, not one-off classes.
-- Server components by default; `"use client"` only where interaction needs it.
+- Own primitives in `src/ui`, exported from `src/ui/index.ts` and imported as `@ui/...`. The folder is package-shaped, so it can move to `packages/ui` with an alias change.
+- Design tokens are CSS variables owned by `src/ui`, applied with a theme class on `<body>`. **No globals.css.**
+- Every component and page has a sibling `*.module.css`. No hard-coded colours or sizes that a token already names.
+- Configure components with props and variants, not one-off classes.
+- Server components by default; `"use client"` only for interaction.
+- Accessible by default: labelled controls, visible focus, status never shown by colour alone.
 
-## Validation
-Zod schemas sit next to the layer that owns the boundary. Infer types from schemas (`z.infer`) rather than duplicating them.
+## Validation and errors
+- Validate env vars, route params and seed data with Zod at the edge. Trust the types inside.
+- Responses and logs never contain stack traces, SQL or file paths. Logs are one JSON object per line.
+
+## Seed data
+`npm run seed` generates the week from a small built-in PRNG with a fixed seed, so the same seed always gives the same data and roster. Rows are validated with the domain schemas before insert. A test asserts that the seeded week has at least one unfilled shift, so the guarded failure always shows in the demo.
 
 ## Testing
-- Vitest. Property-based tests (fast-check) for every roster rule, plus example tests.
-- ≥70% coverage on new code. Tests live next to the code (`*.test.ts`).
+- Tests sit next to the code (`*.test.ts`). ≥70% coverage on new code.
+- Every roster rule gets example tests plus property tests. Invariants:
+  - **Validity:** every assignment passes all four rules.
+  - **Completeness:** every shift is either assigned or unfilled, never both, never missing.
+  - **Honest reasons:** an unfilled shift really has no eligible staff at the moment it is considered.
+  - **Determinism:** the same input gives the same roster.
+- Shared fast-check generators live in `src/test/arbitraries.ts`.
 
 ## Git
-- Conventional Commits, small steps, `npm run verify` before each commit.
-- Core scaffold on `main`. Features go on branch → PR (via `create-pr`) → user approval. Never merge as the agent.
-- Every PR has a changeset (`@changesets/cli`), and CI checks it.
+- Conventional Commits, small steps, `npm run verify` before every commit.
+- Core scaffold on `main`. Features: branch → PR via the `create-pr` skill (with a changeset, bump from commit type) → user approves. The agent never merges.

@@ -35,7 +35,10 @@ docs/                engineering.md, adr/
 8. **Respect layer boundaries.** Lint enforces them; don't disable a rule to get green.
 9. After each step say what changed, what you verified and what you did not.
 
-## Deeper docs (load only when needed)
-- Conventions: [docs/engineering.md](docs/engineering.md)
-- Decisions: [docs/adr/README.md](docs/adr/README.md)
-- Opening PRs: `.claude/skills/create-pr/SKILL.md`
+## Read more only when you need it
+| If you are… | Read |
+|---|---|
+| Unsure what the app does, its rules or scope | [README.md](README.md) |
+| Adding code, a dependency or a test | [docs/engineering.md](docs/engineering.md) |
+| Touching layers, scheduler, time, data access or rate limiting | [docs/adr/](docs/adr/README.md) |
+| Opening a PR | `.claude/skills/create-pr/SKILL.md` |
