@@ -24,10 +24,13 @@ export const ShiftSchema = z
   .object({ id, roleId: id, startMinute: minute, endMinute: minute })
   .refine(endsAfterStart, endMessage);
 
+const uniqueIds = (items: { id: string }[]) => new Set(items.map((i) => i.id)).size === items.length;
+
+// The scheduler indexes staff and shifts by id, so duplicates would silently merge two people or shifts.
 export const RosterInputSchema = z.object({
-  roles: z.array(RoleSchema),
-  staff: z.array(StaffSchema),
-  shifts: z.array(ShiftSchema),
+  roles: z.array(RoleSchema).refine(uniqueIds, "role ids must be unique"),
+  staff: z.array(StaffSchema).refine(uniqueIds, "staff ids must be unique"),
+  shifts: z.array(ShiftSchema).refine(uniqueIds, "shift ids must be unique"),
 });
 
 export type Interval = z.infer<typeof IntervalSchema>;

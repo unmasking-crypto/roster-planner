@@ -34,4 +34,8 @@ describe("domain schemas", () => {
   ])("rejects staff with %s", (_, bad) => {
     expect(StaffSchema.safeParse(bad).success).toBe(false);
   });
+
+  it("rejects duplicate staff ids", () => {
+    expect(RosterInputSchema.safeParse({ roles: [], staff: [staff, staff], shifts: [] }).success).toBe(false);
+  });
 });
