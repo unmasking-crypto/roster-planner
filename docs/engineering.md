@@ -50,5 +50,5 @@ Add a dependency only when it removes more code than it adds.
 - Shared fast-check generators live in `src/test/arbitraries.ts`.
 
 ## Git
-- Conventional Commits, small steps, `npm run verify` before every commit.
+- Conventional Commits, small steps. `.githooks/pre-commit` runs `npm run verify` on every commit (installed by `npm install` via the `prepare` script); CI runs it again.
 - Core scaffold on `main`. Features: branch → PR via the `create-pr` skill (with a changeset, bump from commit type) → user approves. The agent never merges.

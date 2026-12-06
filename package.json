@@ -13,7 +13,8 @@
     "verify": "npm run lint && npm run typecheck && npm test",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "seed": "prisma migrate deploy && prisma db seed"
+    "seed": "prisma migrate deploy && prisma db seed",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "7.10.1",
