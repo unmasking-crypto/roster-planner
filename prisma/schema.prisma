@@ -1,0 +1,45 @@
+// Times are integer minutes from Monday 00:00 of the planning week (ADR 0003).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/infrastructure/db/generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Role {
+  id     String  @id
+  name   String  @unique
+  staff  Staff[]
+  shifts Shift[]
+}
+
+model Staff {
+  id               String         @id
+  name             String
+  maxWeeklyMinutes Int
+  roles            Role[]
+  availability     Availability[]
+}
+
+model Availability {
+  id          Int    @id @default(autoincrement())
+  staffId     String
+  staff       Staff  @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  startMinute Int
+  endMinute   Int
+
+  @@index([staffId])
+}
+
+model Shift {
+  id          String @id
+  roleId      String
+  role        Role   @relation(fields: [roleId], references: [id])
+  startMinute Int
+  endMinute   Int
+
+  @@index([startMinute])
+}

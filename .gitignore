@@ -21,3 +21,6 @@ prisma/*.db*
 .DS_Store
 npm-debug.log*
 /.vercel
+
+# prisma generated client
+src/infrastructure/db/generated/

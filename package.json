@@ -10,9 +10,13 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "verify": "npm run lint && npm run typecheck && npm test"
+    "verify": "npm run lint && npm run typecheck && npm test",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate dev"
   },
   "dependencies": {
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/client": "7.10.1",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -27,10 +31,15 @@
     "eslint-config-next": "16.5.0",
     "eslint-plugin-boundaries": "^7.4.5",
     "fast-check": "^4.11.0",
+    "prisma": "7.10.1",
+    "tsx": "4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24 <25"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
   }
 }
